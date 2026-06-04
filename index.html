@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kirtan Patel — AI & Systems Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    /* ── DESIGN TOKENS ────────────────────────────────── */
+    :root {
+      --midnight:   #020617;
+      --deep:       #040d1a;
+      --surface:    rgba(255,255,255,0.04);
+      --surface-md: rgba(255,255,255,0.07);
+      --surface-hi: rgba(255,255,255,0.10);
+      --border:     rgba(255,255,255,0.08);
+      --border-hi:  rgba(255,255,255,0.15);
+      --blue:       #3b82f6;
+      --blue-dim:   #1d4ed8;
+      --cyan:       #22d3ee;
+      --cyan-dim:   #0891b2;
+      --violet:     #7c3aed;
+      --violet-dim: #5b21b6;
+      --white:      #ffffff;
+      --slate200:   #e2e8f0;
+      --slate400:   #94a3b8;
+      --slate500:   #64748b;
+      --slate600:   #475569;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --amber:      #f59e0b;
+
+      --font-display: 'Outfit', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+
+      --radius-sm:  8px;
+      --radius-md:  14px;
+      --radius-lg:  20px;
+      --radius-xl:  28px;
+
+      --blur-glass: blur(24px) saturate(180%);
+      --shadow-card: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+      --shadow-glow-blue: 0 0 40px rgba(59,130,246,0.2);
+      --shadow-glow-cyan: 0 0 40px rgba(34,211,238,0.15);
+    }
+
+    /* ── GLOBAL BODY ──────────────────────────────────── */
+    body {
+      background: var(--midnight);
+      color: var(--slate200);
+      font-family: var(--font-display);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── CANVAS MESH BACKGROUND ───────────────────────── */
+    #mesh-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── SCROLLBAR ────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--midnight); }
+    ::-webkit-scrollbar-thumb { background: var(--slate600); border-radius: 4px; }
+
+    /* ── LAYOUT WRAPPER ───────────────────────────────── */
+    .page { position: relative; z-index: 1; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── NAV ──────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 64px;
+      background: rgba(2,6,23,0.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      height: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 14px; font-weight: 600;
+      background: linear-gradient(135deg, #60a5fa, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 400;
+      color: var(--slate400); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+      color: #fff; border: none; border-radius: var(--radius-sm);
+      padding: 9px 18px; cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.35); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--slate400); border-radius: 2px; transition: all 0.3s; }
+    .mobile-menu {
+      display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
+      background: rgba(2,6,23,0.97); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border); padding: 20px 24px;
+      flex-direction: column; gap: 16px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: var(--font-mono); font-size: 13px; color: var(--slate400); text-decoration: none; padding: 8px 0; border-bottom: 1px solid var(--border); }
+
+    /* ── GLASS CARD ───────────────────────────────────── */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .glass:hover {
+      border-color: var(--border-hi);
+      box-shadow: var(--shadow-card), 0 0 30px rgba(59,130,246,0.06);
+    }
+    .glass-hi {
+      background: var(--surface-md);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ── SECTION STRUCTURE ────────────────────────────── */
+    section { padding: 100px 0; }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 12px; display: block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800; color: var(--white);
+      letter-spacing: -1.5px; line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--slate400);
+      font-weight: 300; max-width: 520px; line-height: 1.7;
+      margin-bottom: 60px;
+    }
+
+    /* ── GLOW TEXT ────────────────────────────────────── */
+    .glow-white {
+      color: var(--white);
+      text-shadow: 0 0 40px rgba(255,255,255,0.3), 0 0 80px rgba(59,130,246,0.15);
+    }
+    .glow-blue {
+      color: var(--blue);
+      text-shadow: 0 0 20px rgba(59,130,246,0.6);
+    }
+    .glow-cyan {
+      color: var(--cyan);
+      text-shadow: 0 0 20px rgba(34,211,238,0.5);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-text-blue {
+      background: linear-gradient(135deg, #60a5fa 0%, #22d3ee 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── BADGES / TAGS ────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      padding: 4px 10px; border-radius: 6px;
+    }
+    .badge-blue  { background: rgba(59,130,246,0.1);  border: 1px solid rgba(59,130,246,0.25);  color: #93c5fd; }
+    .badge-cyan  { background: rgba(34,211,238,0.1);  border: 1px solid rgba(34,211,238,0.25);  color: #67e8f9; }
+    .badge-violet{ background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.3);   color: #c4b5fd; }
+    .badge-gray  { background: rgba(100,116,139,0.12);border: 1px solid rgba(100,116,139,0.25); color: #94a3b8; }
+    .badge-green { background: rgba(34,197,94,0.1);   border: 1px solid rgba(34,197,94,0.25);   color: #86efac; }
+    .badge-amber { background: rgba(245,158,11,0.1);  border: 1px solid rgba(245,158,11,0.25);  color: #fcd34d; }
+
+    /* ── BUTTONS ──────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      border-radius: var(--radius-sm); padding: 12px 22px;
+      cursor: pointer; text-decoration: none; border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff; box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 28px rgba(59,130,246,0.45); }
+    .btn-ghost {
+      background: var(--surface); color: var(--slate200);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); background: var(--surface-md); }
+
+    /* ── CODE INLINE ──────────────────────────────────── */
+    .ci {
+      font-family: var(--font-mono); font-size: 11px;
+      color: #67e8f9; background: rgba(34,211,238,0.08);
+      padding: 2px 7px; border-radius: 5px;
+      border: 1px solid rgba(34,211,238,0.15);
+      white-space: nowrap;
+    }
+
+    /* ── CURSOR BLINK ─────────────────────────────────── */
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .cursor {
+      display: inline-block; width: 3px; height: 0.85em;
+      background: var(--cyan); margin-left: 3px;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+
+    /* ── PULSE ────────────────────────────────────────── */
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    /* ── HERO ─────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding-top: 80px;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 60px; align-items: center;
+    }
+    .hero-eyebrow {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px;
+    }
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 8vw, 6rem);
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 0.95;
+      color: var(--white);
+      text-shadow: 0 0 80px rgba(59,130,246,0.2), 0 0 160px rgba(124,58,237,0.1);
+      margin-bottom: 8px;
+    }
+    .hero-role {
+      font-family: var(--font-mono);
+      font-size: 14px; color: var(--cyan);
+      letter-spacing: 0.5px; margin-bottom: 24px;
+    }
+    .hero-bio {
+      font-size: 16px; color: var(--slate400);
+      font-weight: 300; line-height: 1.75;
+      max-width: 580px; margin-bottom: 36px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 56px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden;
+      background: var(--border);
+    }
+    .hero-stat {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      padding: 20px 16px; text-align: center;
+    }
+    .hero-stat-val {
+      font-family: var(--font-mono); font-size: 22px; font-weight: 700;
+      color: var(--white); display: block; line-height: 1;
+      margin-bottom: 6px;
+    }
+    .hero-stat-label {
+      font-family: var(--font-mono); font-size: 10px;
+      color: var(--slate500); text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    /* ── PROFILE AVATAR ───────────────────────────────── */
+    .avatar-wrap { position: relative; width: 220px; flex-shrink: 0; }
+    .avatar-glow {
+      position: absolute; inset: -20px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+      animation: float 4s ease-in-out infinite;
+    }
+    .avatar-ring {
+      position: relative; width: 200px; height: 200px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #3b82f6, #7c3aed, #22d3ee);
+      box-shadow: 0 0 40px rgba(59,130,246,0.3), 0 0 80px rgba(124,58,237,0.15);
+      animation: float 4s ease-in-out infinite;
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #0d1526;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .avatar-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 50%;
+      display: block;
+    }
+    .avatar-fallback {
+      font-family: var(--font-display);
+      font-size: 64px; font-weight: 900;
+      background: linear-gradient(135deg, #60a5fa, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Online status dot */
+    .avatar-status {
+      position: absolute; bottom: 12px; right: 12px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--green);
+      border: 3px solid #040d1a;
+      z-index: 2;
+    }
+    .avatar-status::before, .avatar-status::after {
+      content: '';
+      position: absolute; inset: -3px; border-radius: 50%;
+      background: var(--green); opacity: 0.5;
+      animation: pulse-ring 2s ease-out infinite;
+    }
+    .avatar-status::after { animation-delay: 0.6s; opacity: 0.3; }
+
+    /* ── BENTO GRID ───────────────────────────────────── */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    /* Skills bento */
+    .bento-skill-main  { grid-column: span 5; }
+    .bento-skill-side1 { grid-column: span 4; }
+    .bento-skill-side2 { grid-column: span 3; }
+    .bento-skill-wide  { grid-column: span 7; }
+    .bento-skill-med   { grid-column: span 5; }
+
+    /* Projects bento */
+    .bento-proj-main { grid-column: span 8; }
+    .bento-proj-side { grid-column: span 4; }
+    .bento-proj-full { grid-column: span 12; }
+    .bento-proj-half { grid-column: span 6; }
+
+    .bento-card { padding: 28px; }
+    .bento-card-sm { padding: 22px; }
+
+    /* ── SKILL PILL ───────────────────────────────────── */
+    .skill-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+      color: var(--slate400);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 14px;
+      transition: all 0.2s;
+    }
+    .skill-pill:hover {
+      border-color: rgba(34,211,238,0.35);
+      color: var(--cyan); background: rgba(34,211,238,0.05);
+    }
+    .skill-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* ── DB SCHEMA ────────────────────────────────────── */
+    .schema-block {
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      font-family: var(--font-mono); font-size: 11px; line-height: 2;
+    }
+    .schema-table { color: var(--cyan); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .schema-row { color: var(--slate400); }
+    .schema-pk   { color: #fbbf24; font-size: 10px; font-weight: 600; }
+    .schema-fk   { color: #a78bfa; font-size: 10px; font-weight: 600; }
+    .schema-type { color: var(--blue); font-size: 10px; }
+    .schema-note { font-size: 10px; color: var(--slate500); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    /* ── PIPELINE STEP ────────────────────────────────── */
+    .pipe-step { display: flex; align-items: flex-start; gap: 14px; }
+    .pipe-num {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    }
+    .pipe-line { width: 1px; height: 20px; margin-left: 13px; background: var(--border); }
+    .pipe-title { font-size: 13px; font-weight: 600; color: var(--white); line-height: 1.3; }
+    .pipe-sub   { font-size: 11px; color: var(--slate500); font-family: var(--font-mono); }
+
+    /* ── TIMELINE ─────────────────────────────────────── */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .tl-item { display: flex; gap: 20px; }
+    .tl-left { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+      background: var(--blue); box-shadow: 0 0 10px rgba(59,130,246,0.5);
+    }
+    .tl-dot-cyan  { background: var(--cyan);   box-shadow: 0 0 10px rgba(34,211,238,0.5); }
+    .tl-dot-ghost { background: #334155; box-shadow: none; border: 1px solid #334155; }
+    .tl-line  { width: 1px; flex: 1; background: linear-gradient(to bottom, var(--blue), transparent); min-height: 24px; margin: 4px 0; }
+    .tl-body  { padding-bottom: 32px; flex: 1; }
+    .tl-title { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+    .tl-org   { font-family: var(--font-mono); font-size: 11px; margin-bottom: 10px; }
+    .tl-text  { font-size: 14px; color: var(--slate400); line-height: 1.65; font-weight: 300; }
+
+    /* ── ABOUT CARDS ──────────────────────────────────── */
+    .about-icon {
+      width: 42px; height: 42px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
+    }
+
+    /* ── PROJECT ACCENT BAR ───────────────────────────── */
+    .proj-bar { height: 3px; border-radius: 20px 20px 0 0; margin: -28px -28px 24px -28px; }
+
+    /* ── FEATURE ROW ──────────────────────────────────── */
+    .feat-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+    .feat-arrow { color: var(--cyan); font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+    .feat-text { font-size: 13px; color: var(--slate400); line-height: 1.55; font-weight: 300; }
+    .feat-text strong { color: var(--slate200); font-weight: 600; }
+
+    /* ── CONTACT SECTION ──────────────────────────────── */
+    .contact-card {
+      text-align: center; padding: 80px 40px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.06) 0%, rgba(124,58,237,0.06) 50%, rgba(34,211,238,0.04) 100%);
+      border: 1px solid rgba(59,130,246,0.18);
+    }
+
+    /* ── FOOTER ───────────────────────────────────────── */
+    footer {
+      padding: 28px 24px; text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    footer p { font-family: var(--font-mono); font-size: 11px; color: var(--slate500); }
+
+    /* ── BACK TO TOP ──────────────────────────────────── */
+    #back-top {
+      position: fixed; bottom: 28px; right: 28px; z-index: 50;
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      background: var(--surface-md); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0; pointer-events: none;
+      transition: all 0.3s;
+    }
+    #back-top.show { opacity: 1; pointer-events: all; }
+    #back-top:hover { border-color: var(--border-hi); background: var(--surface-hi); }
+    #back-top svg { stroke: var(--slate400); }
+
+    /* ── FADE-IN ON SCROLL ────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+
+    /* ── SHIMMER EFFECT ON TOP CARDS ──────────────────── */
+    .shimmer-border {
+      position: relative; overflow: hidden;
+    }
+    .shimmer-border::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: inherit;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .avatar-wrap { display: none; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .bento-skill-main, .bento-skill-side1, .bento-skill-side2,
+      .bento-skill-wide, .bento-skill-med { grid-column: span 12; }
+      .bento-proj-main, .bento-proj-side, .bento-proj-half { grid-column: span 12; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+    }
+    @media (max-width: 540px) {
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .hero-name { letter-spacing: -2px; }
+      section { padding: 70px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════╗ -->
+<!-- ║  ANIMATED MESH CANVAS BACKGROUND            ║ -->
+<!-- ╚══════════════════════════════════════════════╝ -->
+<canvas id="mesh-canvas"></canvas>
+
+<div class="page">
+
+<!-- ── NAV ───────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">&lt; KP /&gt;</a>
+    <div class="nav-links">
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#education">Education</a>
+      <a href="#about">About</a>
+    </div>
+    <a href="#contact" class="nav-cta">Contact →</a>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mob-menu">
+  <a href="#skills"    onclick="toggleMenu()">Skills</a>
+  <a href="#projects"  onclick="toggleMenu()">Projects</a>
+  <a href="#education" onclick="toggleMenu()">Education</a>
+  <a href="#about"     onclick="toggleMenu()">About</a>
+  <a href="#contact"   onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- ── HERO ──────────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <!-- LEFT: Text -->
+      <div>
+        <div class="hero-eyebrow">
+          <span class="badge badge-green">
+            <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
+            Available for Internships
+          </span>
+          <span class="badge badge-gray">Vadodara, Gujarat 📍</span>
+        </div>
+
+        <h1 class="hero-name">
+          Kirtan<br>Patel<span class="cursor"></span>
+        </h1>
+
+        <p class="hero-role">
+          2nd Year B.Tech CSE (AI) &nbsp;·&nbsp; KSET College &nbsp;·&nbsp; Building Intelligent Systems
+        </p>
+
+        <p class="hero-bio">
+          I write Python, ship Flask apps, and automate workflows with LLMs. Every database interaction in my projects is raw SQL I wrote myself — no ORMs, no magic. Off the screen, I train Mixed Martial Arts in Vadodara. Same discipline, different arena.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            View Projects
+          </a>
+          <a href="mailto:knp413730@gmail.com" class="btn btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+            Get in Touch
+          </a>
+          <a href="https://github.com/Kirtan-1216" target="_blank" class="btn btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/kirtan-nayleshbhai-patel/" target="_blank" class="btn btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-val gradient-text-blue">2nd Yr</span>
+            <span class="hero-stat-label">B.Tech AI</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-val gradient-text-blue">3</span>
+            <span class="hero-stat-label">DB Tables</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-val gradient-text-blue">2028</span>
+            <span class="hero-stat-label">MS Target</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-val gradient-text-blue">0 ORMs</span>
+            <span class="hero-stat-label">Pure SQL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Avatar -->
+      <div class="avatar-wrap">
+        <div class="avatar-glow"></div>
+        <div class="avatar-ring">
+          <div class="avatar-inner">
+            <!--
+            ╔═══════════════════════════════════════════╗
+            ║  DROP YOUR PHOTO HERE:                   ║
+            ║  1. Name your file:  profile.jpg         ║
+            ║  2. Place it in the SAME folder as       ║
+            ║     this index.html                      ║
+            ║  3. The "KP" initials disappear auto     ║
+            ╚═══════════════════════════════════════════╝
+            -->
+            <img
+              src="profile.jpg"
+              alt="Kirtan Patel"
+              onerror="this.style.display='none'; document.getElementById('av-fallback').style.display='flex';"
+            />
+            <div id="av-fallback" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;position:absolute;inset:0;">
+              <span class="avatar-fallback">KP</span>
+            </div>
+          </div>
+        </div>
+        <!-- Glowing online status indicator with pulse -->
+        <div class="avatar-status" title="Open to work"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SKILLS ────────────────────────────────────────── -->
+<section id="skills" class="reveal">
+  <div class="container">
+    <span class="section-eyebrow">02 // Technical Stack</span>
+    <h2 class="section-title glow-white">Tools I Build With</h2>
+    <p class="section-sub">A focused, deliberate set. No bloat — everything here has been used in production code I've shipped.</p>
+
+    <!-- BENTO SKILLS GRID -->
+    <div class="bento">
+
+      <!-- Card 1: Languages -->
+      <div class="glass bento-card bento-skill-main shimmer-border reveal reveal-d1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(59,130,246,0.12);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);">Languages</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+
+          <!-- Python -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;">
+            <span style="font-family:var(--font-mono);font-size:13px;color:#e2e8f0;">Python</span>
+            <div style="display:flex;gap:3px;">
+              <div style="width:18px;height:4px;border-radius:2px;background:#3b82f6;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#3b82f6;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#3b82f6;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#3b82f6;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#3b82f6;"></div>
+            </div>
+          </div>
+
+          <!-- SQL -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;">
+            <span style="font-family:var(--font-mono);font-size:13px;color:#e2e8f0;">SQL</span>
+            <div style="display:flex;gap:3px;">
+              <div style="width:18px;height:4px;border-radius:2px;background:#7c3aed;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#7c3aed;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#7c3aed;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#7c3aed;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+            </div>
+          </div>
+
+          <!-- JavaScript -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;">
+            <span style="font-family:var(--font-mono);font-size:13px;color:#e2e8f0;">JavaScript (ES6+)</span>
+            <div style="display:flex;gap:3px;">
+              <div style="width:18px;height:4px;border-radius:2px;background:#22d3ee;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#22d3ee;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#22d3ee;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+            </div>
+          </div>
+
+          <!-- Java / C++ -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;">
+            <span style="font-family:var(--font-mono);font-size:13px;color:#e2e8f0;">Java / C++</span>
+            <div style="display:flex;gap:3px;">
+              <div style="width:18px;height:4px;border-radius:2px;background:#94a3b8;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:#94a3b8;"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+              <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.08);"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Card 2: Frameworks -->
+      <div class="glass bento-card bento-skill-side1 reveal reveal-d2">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(34,211,238,0.1);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);">Frameworks</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="skill-pill"><span class="skill-dot" style="background:#3b82f6;"></span>Flask</span>
+          <span class="skill-pill"><span class="skill-dot" style="background:#22d3ee;"></span>SQLite</span>
+          <span class="skill-pill"><span class="skill-dot" style="background:#7c3aed;"></span>Make.com</span>
+          <span class="skill-pill"><span class="skill-dot" style="background:#22d3ee;"></span>Telegram Bot API</span>
+          <span class="skill-pill"><span class="skill-dot" style="background:#f59e0b;"></span>Werkzeug</span>
+          <span class="skill-pill"><span class="skill-dot" style="background:#94a3b8;"></span>Jinja2</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Specializations (small) -->
+      <div class="glass bento-card bento-skill-side2 reveal reveal-d3" style="background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(59,130,246,0.05));">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(124,58,237,0.15);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a78bfa;">Focus Areas</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <span class="badge badge-violet" style="justify-content:center;padding:9px;">AI &amp; Automation</span>
+          <span class="badge badge-blue"   style="justify-content:center;padding:9px;">Web Development</span>
+          <span class="badge badge-cyan"   style="justify-content:center;padding:9px;">LLM Integration</span>
+          <span class="badge badge-gray"   style="justify-content:center;padding:9px;">Workflow Design</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Currently learning (wide) -->
+      <div class="glass bento-card bento-skill-wide reveal reveal-d1" style="background:linear-gradient(135deg,rgba(34,211,238,0.05),rgba(2,6,23,0.3));">
+        <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:14px;">Currently Deepening</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="badge badge-cyan">LLM Agent Architecture</span>
+          <span class="badge badge-violet">Prompt Engineering</span>
+          <span class="badge badge-blue">Webhook Pipelines</span>
+          <span class="badge badge-cyan">SQLite Optimization</span>
+          <span class="badge badge-gray">Flask Blueprints</span>
+          <span class="badge badge-violet">Make.com Advanced Flows</span>
+        </div>
+      </div>
+
+      <!-- Card 5: MS Target mini -->
+      <div class="glass-hi bento-card bento-skill-med reveal reveal-d2" style="background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(124,58,237,0.08));display:flex;flex-direction:column;justify-content:center;text-align:center;">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--slate500);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Master's Target</div>
+        <div style="font-size:clamp(2.5rem,4vw,3.2rem);font-weight:900;font-family:var(--font-display);" class="gradient-text-blue">2028</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--slate400);margin-top:6px;">USA / Canada &nbsp;·&nbsp; CS/AI</div>
+        <span class="badge badge-amber" style="margin:14px auto 0;width:fit-content;">Class of 2028</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS ───────────────────────────────────────── -->
+<section id="projects">
+  <div class="container">
+    <span class="section-eyebrow">03 // Projects</span>
+    <h2 class="section-title glow-white">Things I've Actually Shipped</h2>
+    <p class="section-sub">Real codebases, real databases, real design decisions. Not tutorials — tools built from scratch and running in production.</p>
+
+    <!-- BENTO PROJECTS GRID -->
+    <div class="bento" style="row-gap:16px;">
+
+      <!-- ═══ SMARTSPEND — MAIN LARGE CARD ═══ -->
+      <div class="glass bento-proj-main bento-card shimmer-border reveal" style="border-color:rgba(59,130,246,0.2);position:relative;overflow:hidden;">
+        <div class="proj-bar" style="background:linear-gradient(90deg,#2563eb,#22d3ee,#7c3aed);"></div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--blue);">01</span>
+              <h3 style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--white);letter-spacing:-0.5px;">SmartSpend</h3>
+              <span class="badge badge-blue">Full-Stack App</span>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--slate500);">Multi-User Finance Tracker · Python · Flask · SQLite · Werkzeug</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="https://smartspend-muvp.onrender.com" target="_blank" class="btn btn-primary" style="font-size:11px;padding:8px 16px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Live Demo
+            </a>
+            <a href="https://github.com/Kirtan-1216/SmartSpend" target="_blank" class="btn btn-ghost" style="font-size:11px;padding:8px 14px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              Source
+            </a>
+          </div>
+        </div>
+
+        <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;margin-bottom:22px;max-width:600px;">
+          A production-grade, multi-user expense tracker built <em>without an ORM</em>. Every query in <span class="ci">db_manager.py</span> is hand-written SQL — a deliberate choice for full control over execution, schema, and audit behavior. Uses <span class="ci">werkzeug.security</span> for bcrypt-strength password hashing and a 3-table normalized schema with foreign key scoping to enforce total user data isolation.
+        </p>
+
+        <!-- DB Schema: exact from source -->
+        <div style="margin-bottom:20px;">
+          <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--slate500);display:block;margin-bottom:10px;">
+            Schema · sourced from <span class="ci">create_table()</span>
+          </span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div class="schema-block">
+              <div class="schema-table">users</div>
+              <div class="schema-row"><span class="schema-pk">PK</span> id <span class="schema-type">INTEGER AUTO</span></div>
+              <div class="schema-row">username <span class="schema-type">TEXT UNIQUE</span></div>
+              <div class="schema-row">password <span class="schema-type">TEXT</span></div>
+              <div class="schema-note">Hashed via generate_password_hash()</div>
+            </div>
+            <div class="schema-block">
+              <div class="schema-table">expenses</div>
+              <div class="schema-row"><span class="schema-pk">PK</span> id <span class="schema-type">INTEGER AUTO</span></div>
+              <div class="schema-row"><span class="schema-fk">FK</span> USER_ID <span class="schema-type">INTEGER</span></div>
+              <div class="schema-row">CATEGORY <span class="schema-type">TEXT</span></div>
+              <div class="schema-row">AMOUNT <span class="schema-type">REAL</span></div>
+              <div class="schema-row">DATE <span class="schema-type">TEXT</span></div>
+              <div class="schema-note">COALESCE(SUM,0) null-safe totals</div>
+            </div>
+            <div class="schema-block">
+              <div class="schema-table">delete_history</div>
+              <div class="schema-row"><span class="schema-pk">PK</span> id <span class="schema-type">INTEGER AUTO</span></div>
+              <div class="schema-row"><span class="schema-fk">FK</span> USER_ID <span class="schema-type">INTEGER</span></div>
+              <div class="schema-row">CATEGORY <span class="schema-type">TEXT</span></div>
+              <div class="schema-row">AMOUNT <span class="schema-type">REAL</span></div>
+              <div class="schema-row">EXPENSE_DATE <span class="schema-type">TEXT</span></div>
+              <div class="schema-row">DELETED_AT <span class="schema-type">TEXT</span></div>
+              <div class="schema-note">Immutable audit trail · ORDER BY DELETED_AT DESC</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="badge badge-blue">Python</span><span class="badge badge-blue">Flask</span>
+          <span class="badge badge-cyan">SQLite</span><span class="badge badge-cyan">Jinja2</span>
+          <span class="badge badge-violet">Werkzeug</span>
+          <span class="badge badge-gray">Raw SQL · No ORM</span>
+          <span class="badge badge-gray">Soft-Delete Audit</span>
+          <span class="badge badge-gray">Multi-User Isolation</span>
+        </div>
+      </div>
+
+      <!-- ═══ SMARTSPEND SIDE DETAILS ═══ -->
+      <div style="grid-column:span 4;display:flex;flex-direction:column;gap:16px;">
+
+        <!-- Flask Details -->
+        <div class="glass bento-card-sm reveal reveal-d1" style="border-color:rgba(59,130,246,0.15);">
+          <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:14px;">Flask · app.py</span>
+          <div class="feat-row"><span class="feat-arrow">›</span><span class="feat-text"><strong>7 routes</strong> — RESTful layout with auth guards on every protected endpoint</span></div>
+          <div class="feat-row"><span class="feat-arrow">›</span><span class="feat-text"><span class="ci">timedelta(days=30)</span> permanent sessions, <span class="ci">session.clear()</span> on logout</span></div>
+          <div class="feat-row"><span class="feat-arrow">›</span><span class="feat-text"><strong>Auto-login on signup</strong> — hash → insert → <span class="ci">check_user()</span> to return new ID instantly</span></div>
+          <div class="feat-row"><span class="feat-arrow">›</span><span class="feat-text">Flash message system across all routes for success / error states</span></div>
+        </div>
+
+        <!-- SQL Details -->
+        <div class="glass bento-card-sm reveal reveal-d2" style="border-color:rgba(34,211,238,0.15);flex:1;">
+          <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:14px;">Key DB Decisions</span>
+          <div class="feat-row"><span class="feat-arrow" style="color:var(--cyan);">›</span><span class="feat-text"><strong>Soft-delete pattern</strong> — <span class="ci">delete_expense_with_history()</span> runs fetch → log → delete atomically</span></div>
+          <div class="feat-row"><span class="feat-arrow" style="color:var(--cyan);">›</span><span class="feat-text"><strong>USER_ID scoping</strong> on every query — zero cross-user data leaks possible</span></div>
+          <div class="feat-row"><span class="feat-arrow" style="color:var(--cyan);">›</span><span class="feat-text"><span class="ci">COALESCE(SUM(AMOUNT), 0)</span> — null-safe totals for new users with zero expenses</span></div>
+          <div class="feat-row"><span class="feat-arrow" style="color:var(--cyan);">›</span><span class="feat-text">Dual test suites: <span class="ci">requests</span> + stdlib <span class="ci">urllib</span> with cookie jars</span></div>
+        </div>
+      </div>
+
+      <!-- ═══ AI AGENT — FULL WIDTH ═══ -->
+      <div class="glass bento-proj-full bento-card reveal" style="border-color:rgba(34,211,238,0.18);position:relative;overflow:hidden;margin-top:4px;">
+        <div class="proj-bar" style="background:linear-gradient(90deg,#22d3ee,#7c3aed);"></div>
+
+        <div style="display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);">02</span>
+              <h3 style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--white);letter-spacing:-0.5px;">AI Automation Agent</h3>
+              <span class="badge badge-cyan">AI / Automation</span>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--slate500);margin-bottom:16px;">Telegram Bot API · Make.com Orchestration · LLM Integration</p>
+            <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;max-width:640px;">
+              A serverless AI agent delivered through Telegram and orchestrated entirely via Make.com. A user messages the bot; Telegram's Bot API fires a webhook into a Make.com scenario; Make.com routes the payload to an LLM, processes the structured response, then pushes the formatted reply back through the Telegram API — zero persistent infrastructure. A practical demonstration of webhook-driven LLM pipeline design.
+            </p>
+          </div>
+          <a href="https://github.com/Kirtan-1216" target="_blank" class="btn btn-ghost" style="font-size:11px;padding:8px 14px;white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            Source
+          </a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;">
+          <!-- Pipeline -->
+          <div style="background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;">
+            <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);display:block;margin-bottom:16px;">Execution Pipeline</span>
+            <div class="pipe-step">
+              <div class="pipe-num" style="background:rgba(34,211,238,0.12);color:var(--cyan);">1</div>
+              <div><div class="pipe-title">User → Telegram Bot API</div><div class="pipe-sub">Message received on bot endpoint</div></div>
+            </div>
+            <div class="pipe-line"></div>
+            <div class="pipe-step">
+              <div class="pipe-num" style="background:rgba(34,211,238,0.12);color:var(--cyan);">2</div>
+              <div><div class="pipe-title">Telegram → Make.com Webhook</div><div class="pipe-sub">Scenario trigger fires instantly</div></div>
+            </div>
+            <div class="pipe-line"></div>
+            <div class="pipe-step">
+              <div class="pipe-num" style="background:rgba(124,58,237,0.15);color:#a78bfa;">3</div>
+              <div><div class="pipe-title">Make.com → LLM API</div><div class="pipe-sub">Prompt engineered · response parsed</div></div>
+            </div>
+            <div class="pipe-line"></div>
+            <div class="pipe-step">
+              <div class="pipe-num" style="background:rgba(34,211,238,0.12);color:var(--cyan);">4</div>
+              <div><div class="pipe-title">Make.com → Telegram Bot API</div><div class="pipe-sub">Formatted reply delivered to user</div></div>
+            </div>
+          </div>
+          <!-- Concepts -->
+          <div style="background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;">
+            <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a78bfa;display:block;margin-bottom:16px;">Concepts Demonstrated</span>
+            <div class="feat-row"><span class="feat-arrow" style="color:#a78bfa;">›</span><span class="feat-text"><strong>Webhook-driven</strong> event architecture — no polling, no server cost</span></div>
+            <div class="feat-row"><span class="feat-arrow" style="color:#a78bfa;">›</span><span class="feat-text"><strong>Telegram Bot API</strong> — message routing, reply formatting, token management</span></div>
+            <div class="feat-row"><span class="feat-arrow" style="color:#a78bfa;">›</span><span class="feat-text"><strong>LLM prompt engineering</strong> and structured response handling in Make.com</span></div>
+            <div class="feat-row"><span class="feat-arrow" style="color:#a78bfa;">›</span><span class="feat-text"><strong>Make.com orchestration</strong> — multi-step scenario design without backend code</span></div>
+            <div class="feat-row"><span class="feat-arrow" style="color:#a78bfa;">›</span><span class="feat-text"><strong>Stateless pipeline</strong> — every request is fully self-contained, zero state management</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;">
+          <span class="badge badge-cyan">Telegram Bot API</span>
+          <span class="badge badge-cyan">Make.com</span>
+          <span class="badge badge-violet">LLM Integration</span>
+          <span class="badge badge-gray">Webhooks</span>
+          <span class="badge badge-gray">Prompt Engineering</span>
+          <span class="badge badge-gray">Serverless Pipeline</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── EDUCATION ─────────────────────────────────────── -->
+<section id="education" class="reveal">
+  <div class="container">
+    <span class="section-eyebrow">04 // Education</span>
+    <h2 class="section-title glow-white">Academic Path</h2>
+    <p class="section-sub">KSET is where the theory lives. Everything else is where the code happens. Both matter for 2028.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="glass bento-card reveal reveal-d1">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-left">
+              <div class="tl-dot"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-body">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="tl-title">B.Tech — CSE (Artificial Intelligence)</span>
+                <span class="badge badge-blue" style="font-size:10px;">2023 – 2027</span>
+              </div>
+              <div class="tl-org" style="color:var(--blue);">KSET College · Vadodara, Gujarat</div>
+              <p class="tl-text">Specializing in AI with core coursework in data structures, algorithms, machine learning, and database systems. Every project I ship is a direct application of what I study.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left">
+              <div class="tl-dot tl-dot-cyan"></div>
+              <div class="tl-line" style="background:linear-gradient(to bottom,var(--cyan),transparent);"></div>
+            </div>
+            <div class="tl-body">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="tl-title">CCBP 4.0 — Full-Stack &amp; CS Fundamentals</span>
+                <span class="badge badge-cyan" style="font-size:10px;">Active</span>
+              </div>
+              <div class="tl-org" style="color:var(--cyan);">NxtWave · Industry Training</div>
+              <p class="tl-text">Project-first curriculum. Python, databases, web dev, systems. Philosophy: understanding means implementing, not just reciting.</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left">
+              <div class="tl-dot tl-dot-ghost"></div>
+            </div>
+            <div class="tl-body">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="tl-title" style="opacity:0.6;">Master's — CS / Artificial Intelligence</span>
+                <span class="badge badge-amber" style="font-size:10px;">Target: 2028</span>
+              </div>
+              <div class="tl-org" style="color:var(--slate500);">USA or Canada · Top-Tier Program</div>
+              <p class="tl-text" style="opacity:0.6;">Building toward this with strong GRE prep and a project portfolio that demonstrates real engineering depth. Every line I ship now is part of this application story.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MS goal highlight card -->
+      <div class="glass bento-card reveal reveal-d2" style="background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(124,58,237,0.06));border-color:rgba(59,130,246,0.2);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;">
+        <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--slate500);">Long-Term Goal</span>
+        <div style="font-size:clamp(4rem,8vw,6rem);font-weight:900;font-family:var(--font-display);line-height:1;" class="gradient-text-blue">2028</div>
+        <p style="font-size:14px;color:var(--slate400);line-height:1.65;font-weight:300;max-width:300px;">
+          Watching my brother pursue education abroad showed me what becomes possible when you take that path seriously. I'm building exactly that trajectory — one project at a time.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <span class="badge badge-blue">USA</span>
+          <span class="badge badge-violet">Canada</span>
+          <span class="badge badge-cyan">MS in AI / CS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ──────────────────────────────────────────── -->
+<section id="about" class="reveal">
+  <div class="container">
+    <span class="section-eyebrow">05 // About Me</span>
+    <h2 class="section-title glow-white">Beyond the Code</h2>
+    <p class="section-sub">Two things shape how I work: training and self-teaching. One builds tolerance for discomfort. The other builds the habit of finding the answer yourself.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="glass bento-card reveal reveal-d1">
+        <div class="about-icon" style="background:rgba(239,68,68,0.1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:14px;">MMA &amp; The Discipline Protocol</h3>
+        <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;margin-bottom:14px;">
+          I train Mixed Martial Arts in Vadodara — seriously, not competitively. The mat teaches what no CS curriculum covers: composure under pressure, ego management, and the reality that progress is always slower than you want and faster than you think. The principles that keep me drilling techniques are the same ones that keep me debugging past midnight.
+        </p>
+        <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;">
+          I pair that with structured strength training focused on building muscle mass — treating physical development with the same intentionality I bring to software. Progressive overload, consistency, no skipping fundamentals. Same system, different domain.
+        </p>
+      </div>
+      <div class="glass bento-card reveal reveal-d2">
+        <div class="about-icon" style="background:rgba(59,130,246,0.1);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:14px;">Self-Directed Learning</h3>
+        <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;margin-bottom:14px;">
+          My brother's experience studying abroad shaped our family's philosophy on learning: don't wait to be taught — go find the answer. That habit is why I can read a framework's docs and ship something real within a week. No hand-holding required.
+        </p>
+        <p style="font-size:14px;color:var(--slate400);line-height:1.7;font-weight:300;">
+          SmartSpend was built with zero tutorials — just documentation, stack traces, and iteration. That's the only learning that actually sticks. Right now that curiosity is aimed at LLM agent architecture, AI automation stacks, and what software engineering looks like when AI handles the repetitive layer.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ────────────────────────────────────────── -->
+<section id="contact" class="reveal">
+  <div class="container">
+    <div class="glass contact-card">
+      <span class="section-eyebrow" style="display:block;text-align:center;margin-bottom:14px;">06 // Contact</span>
+      <h2 style="font-family:var(--font-display);font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:var(--white);text-align:center;letter-spacing:-1.5px;margin-bottom:12px;text-shadow:0 0 60px rgba(59,130,246,0.25);">
+        Let's Build Something
+      </h2>
+      <p style="font-size:15px;color:var(--slate400);text-align:center;max-width:440px;margin:0 auto 8px;font-weight:300;line-height:1.7;">
+        Open to internships, collaborations, and conversations about AI, automation, or any genuinely interesting engineering problem.
+      </p>
+      <p style="font-family:var(--font-mono);font-size:11px;color:var(--slate500);text-align:center;margin-bottom:36px;">
+        Based in Vadodara, Gujarat &nbsp;·&nbsp; Open to Remote
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+        <a href="mailto:knp413730@gmail.com" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+          knp413730@gmail.com
+        </a>
+        <a href="https://www.linkedin.com/in/kirtan-nayleshbhai-patel/" target="_blank" class="btn btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/Kirtan-1216" target="_blank" class="btn btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Built by Kirtan Patel &nbsp;·&nbsp; Vadodara, Gujarat &nbsp;·&nbsp; No templates. No ORMs.</p>
+  </div>
+</footer>
+
+</div><!-- end .page -->
+
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="18 15 12 9 6 15" stroke="#94a3b8"/></svg>
+</button>
+
+
+<script>
+// ══════════════════════════════════════════════════════
+//  ANIMATED MESH / ORBS CANVAS BACKGROUND
+// ══════════════════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('mesh-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Orb definitions — position as % of canvas
+  const orbs = [
+    { x: 0.15, y: 0.20, r: 0.38, color: [59,  130, 246], speed: 0.00018, phase: 0    },
+    { x: 0.80, y: 0.15, r: 0.32, color: [124, 58,  237], speed: 0.00022, phase: 2.1  },
+    { x: 0.55, y: 0.75, r: 0.28, color: [34,  211, 238], speed: 0.00015, phase: 4.3  },
+    { x: 0.10, y: 0.80, r: 0.22, color: [59,  130, 246], speed: 0.00020, phase: 1.5  },
+    { x: 0.90, y: 0.70, r: 0.26, color: [124, 58,  237], speed: 0.00017, phase: 3.7  },
+  ];
+
+  let t = 0;
+
+  function draw() {
+    t++;
+    const W = canvas.width, H = canvas.height;
+
+    // Deep midnight base
+    ctx.fillStyle = '#020617';
+    ctx.fillRect(0, 0, W, H);
+
+    orbs.forEach(o => {
+      const ox = o.x + Math.sin(t * o.speed + o.phase) * 0.12;
+      const oy = o.y + Math.cos(t * o.speed * 0.7 + o.phase + 1) * 0.10;
+      const cx = ox * W;
+      const cy = oy * H;
+      const radius = o.r * Math.min(W, H);
+
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      grad.addColorStop(0,   `rgba(${o.color[0]},${o.color[1]},${o.color[2]}, 0.13)`);
+      grad.addColorStop(0.4, `rgba(${o.color[0]},${o.color[1]},${o.color[2]}, 0.06)`);
+      grad.addColorStop(1,   `rgba(${o.color[0]},${o.color[1]},${o.color[2]}, 0)`);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Subtle noise grain overlay
+    for (let i = 0; i < 60; i++) {
+      const gx = Math.random() * W;
+      const gy = Math.random() * H;
+      const ga = Math.random() * 0.018;
+      ctx.fillStyle = `rgba(255,255,255,${ga})`;
+      ctx.fillRect(gx, gy, 1, 1);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+})();
+
+// ══════════════════════════════════════════════════════
+//  MOBILE MENU
+// ══════════════════════════════════════════════════════
+function toggleMenu() {
+  document.getElementById('mob-menu').classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════════
+//  SCROLL REVEAL
+// ══════════════════════════════════════════════════════
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.07 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ══════════════════════════════════════════════════════
+//  BACK TO TOP
+// ══════════════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  document.getElementById('back-top').classList.toggle('show', window.scrollY > 500);
+});
+
+// ══════════════════════════════════════════════════════
+//  HERO STAGGER ANIMATION ON LOAD
+// ══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const heroEls = document.querySelectorAll('.hero-eyebrow, .hero-name, .hero-role, .hero-bio, .hero-ctas, .hero-stats');
+  heroEls.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.7s ease ${i * 0.1 + 0.2}s, transform 0.7s ease ${i * 0.1 + 0.2}s`;
+    requestAnimationFrame(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    });
+  });
+});
+</script>
+</body>
+</html>
